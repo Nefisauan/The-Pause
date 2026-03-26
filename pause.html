@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>The Pause</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --surface2: #1c2330;
+    --accent: #4fc3a1;
+    --accent2: #7b9cff;
+    --warn: #e67e5a;
+    --text: #e6edf3;
+    --muted: #7d8590;
+    --border: rgba(255,255,255,0.07);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Ambient background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 40% at 20% 10%, rgba(79,195,161,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 50% at 80% 80%, rgba(123,156,255,0.07) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .app {
+    position: relative;
+    z-index: 1;
+    max-width: 420px;
+    margin: 0 auto;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── SCREENS ── */
+  .screen {
+    display: none;
+    flex-direction: column;
+    flex: 1;
+    animation: fadeUp 0.45s ease both;
+  }
+  .screen.active { display: flex; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── HOME ── */
+  .home-header {
+    padding: 52px 28px 20px;
+  }
+  .home-header .label {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 500;
+    margin-bottom: 10px;
+  }
+  .home-header h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 38px;
+    line-height: 1.1;
+    color: var(--text);
+  }
+  .home-header h1 em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .streak-card {
+    margin: 16px 24px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 20px 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .streak-icon {
+    font-size: 32px;
+    line-height: 1;
+  }
+  .streak-text .days {
+    font-family: 'DM Serif Display', serif;
+    font-size: 28px;
+    color: var(--accent);
+  }
+  .streak-text .label {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .streak-text .identity {
+    font-size: 13px;
+    color: var(--text);
+    margin-top: 6px;
+    font-weight: 500;
+  }
+
+  .main-btn {
+    margin: 12px 24px;
+    background: var(--accent);
+    color: #0d1117;
+    border: none;
+    border-radius: 16px;
+    padding: 20px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 17px;
+    font-weight: 500;
+    cursor: pointer;
+    width: calc(100% - 48px);
+    transition: transform 0.12s, opacity 0.12s;
+    letter-spacing: -0.01em;
+  }
+  .main-btn:active { transform: scale(0.97); opacity: 0.9; }
+
+  .secondary-btn {
+    margin: 8px 24px;
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    cursor: pointer;
+    width: calc(100% - 48px);
+    transition: background 0.15s;
+  }
+  .secondary-btn:active { background: var(--surface); }
+
+  .patterns-section {
+    margin: 16px 24px;
+    flex: 1;
+  }
+  .section-title {
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+  .pattern-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .pattern-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-size: 13px;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+  }
+  .pattern-item .tag {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 20px;
+    background: rgba(79,195,161,0.12);
+    color: var(--accent);
+  }
+
+  /* ── URGE SCREEN ── */
+  .urge-header {
+    padding: 52px 28px 8px;
+  }
+  .urge-header .back {
+    font-size: 13px;
+    color: var(--muted);
+    cursor: pointer;
+    margin-bottom: 20px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .urge-header h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 30px;
+    line-height: 1.2;
+  }
+  .urge-header p {
+    color: var(--muted);
+    font-size: 14px;
+    margin-top: 6px;
+    line-height: 1.5;
+  }
+
+  .intensity-section {
+    padding: 24px 28px;
+  }
+  .intensity-label {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+  .intensity-row {
+    display: flex;
+    gap: 8px;
+    justify-content: space-between;
+  }
+  .intensity-dot {
+    flex: 1;
+    height: 44px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    color: var(--muted);
+  }
+  .intensity-dot.selected {
+    background: var(--accent);
+    color: #0d1117;
+    border-color: var(--accent);
+  }
+
+  .trigger-section {
+    padding: 0 28px 24px;
+  }
+  .trigger-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .trigger-chip {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.15s;
+    color: var(--muted);
+    text-align: left;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .trigger-chip.selected {
+    background: rgba(79,195,161,0.12);
+    border-color: rgba(79,195,161,0.4);
+    color: var(--accent);
+  }
+
+  .start-session-btn {
+    margin: 0 24px 32px;
+    background: var(--warn);
+    color: #fff;
+    border: none;
+    border-radius: 16px;
+    padding: 20px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 17px;
+    font-weight: 500;
+    cursor: pointer;
+    width: calc(100% - 48px);
+    transition: transform 0.12s;
+  }
+  .start-session-btn:active { transform: scale(0.97); }
+
+  /* ── CHAT SCREEN ── */
+  .chat-wrap {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    height: 100vh;
+    max-height: 100vh;
+  }
+  .chat-top {
+    padding: 52px 24px 16px;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .chat-top .back {
+    font-size: 13px;
+    color: var(--muted);
+    cursor: pointer;
+    margin-bottom: 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .chat-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .chat-meta h3 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 20px;
+  }
+  .timer-pill {
+    background: rgba(230,126,90,0.15);
+    color: var(--warn);
+    font-size: 13px;
+    font-weight: 500;
+    padding: 4px 12px;
+    border-radius: 20px;
+  }
+
+  .messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .msg {
+    max-width: 88%;
+    padding: 12px 16px;
+    border-radius: 18px;
+    font-size: 15px;
+    line-height: 1.55;
+    animation: fadeUp 0.3s ease both;
+  }
+  .msg.ai {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    align-self: flex-start;
+    border-bottom-left-radius: 4px;
+    color: var(--text);
+  }
+  .msg.user {
+    background: var(--accent);
+    color: #0d1117;
+    align-self: flex-end;
+    border-bottom-right-radius: 4px;
+    font-weight: 500;
+  }
+  .msg.loading {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    align-self: flex-start;
+    border-bottom-left-radius: 4px;
+  }
+  .typing-dots {
+    display: flex;
+    gap: 4px;
+    padding: 4px 0;
+  }
+  .typing-dots span {
+    width: 7px; height: 7px;
+    background: var(--muted);
+    border-radius: 50%;
+    animation: bounce 1.2s infinite ease-in-out;
+  }
+  .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+  .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes bounce {
+    0%, 80%, 100% { transform: translateY(0); opacity: 0.4; }
+    40% { transform: translateY(-6px); opacity: 1; }
+  }
+
+  .chat-input-row {
+    padding: 12px 16px 28px;
+    background: var(--bg);
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+    flex-shrink: 0;
+  }
+  .chat-input-row textarea {
+    flex: 1;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    padding: 12px 14px;
+    resize: none;
+    outline: none;
+    max-height: 100px;
+    line-height: 1.4;
+  }
+  .chat-input-row textarea::placeholder { color: var(--muted); }
+  .send-btn {
+    background: var(--accent);
+    border: none;
+    border-radius: 12px;
+    width: 44px;
+    height: 44px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: transform 0.12s;
+  }
+  .send-btn:active { transform: scale(0.92); }
+  .send-btn svg { width: 18px; height: 18px; fill: #0d1117; }
+
+  /* ── QUICK ACTIONS ── */
+  .quick-actions {
+    padding: 8px 16px 0;
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    flex-shrink: 0;
+    background: var(--bg);
+    -webkit-overflow-scrolling: touch;
+  }
+  .quick-actions::-webkit-scrollbar { display: none; }
+  .qa-chip {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 8px 14px;
+    font-size: 12px;
+    color: var(--muted);
+    white-space: nowrap;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: all 0.15s;
+  }
+  .qa-chip:active {
+    background: rgba(79,195,161,0.12);
+    color: var(--accent);
+    border-color: rgba(79,195,161,0.3);
+  }
+
+  /* ── CHECKIN SCREEN ── */
+  .checkin-header {
+    padding: 52px 28px 24px;
+  }
+  .checkin-header .back {
+    font-size: 13px;
+    color: var(--muted);
+    cursor: pointer;
+    margin-bottom: 20px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .checkin-header h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 28px;
+    line-height: 1.2;
+    margin-bottom: 8px;
+  }
+  .checkin-header p { color: var(--muted); font-size: 14px; line-height: 1.5; }
+
+  .checkin-options {
+    padding: 0 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .checkin-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px 20px;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .checkin-card:active { background: var(--surface2); }
+  .checkin-card.danger {
+    border-color: rgba(230,126,90,0.3);
+  }
+  .checkin-card.danger:active { background: rgba(230,126,90,0.08); }
+  .checkin-icon { font-size: 24px; }
+  .checkin-text h4 { font-size: 15px; font-weight: 500; }
+  .checkin-text p { font-size: 13px; color: var(--muted); margin-top: 2px; }
+
+  /* ── LOG SCREEN ── */
+  .log-header {
+    padding: 52px 28px 20px;
+  }
+  .log-header h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 28px;
+  }
+  .log-header .back {
+    font-size: 13px;
+    color: var(--muted);
+    cursor: pointer;
+    margin-bottom: 16px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .log-empty {
+    padding: 40px 28px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .log-list {
+    padding: 0 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .log-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 16px;
+  }
+  .log-item .log-date { font-size: 11px; color: var(--muted); margin-bottom: 6px; }
+  .log-item .log-outcome {
+    font-size: 13px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .log-item .log-triggers { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+  /* ── NAV ── */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 420px;
+    background: rgba(13,17,23,0.92);
+    backdrop-filter: blur(16px);
+    border-top: 1px solid var(--border);
+    display: flex;
+    padding: 10px 0 24px;
+    z-index: 10;
+  }
+  .nav-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    padding: 4px;
+  }
+  .nav-icon { font-size: 20px; }
+  .nav-label { font-size: 10px; color: var(--muted); letter-spacing: 0.05em; }
+  .nav-item.active .nav-label { color: var(--accent); }
+
+  .pb { padding-bottom: 90px; }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- HOME -->
+  <div class="screen active" id="screen-home">
+    <div class="home-header">
+      <div class="label">Your anchor</div>
+      <h1>The<br><em>Pause.</em></h1>
+    </div>
+
+    <div class="streak-card">
+      <div class="streak-icon">🔥</div>
+      <div class="streak-text">
+        <div class="days" id="streak-count">0</div>
+        <div class="label">day streak</div>
+        <div class="identity" id="identity-text">You're building something real.</div>
+      </div>
+    </div>
+
+    <button class="main-btn" onclick="showScreen('screen-urge')">⚡ I'm feeling an urge right now</button>
+    <button class="secondary-btn" onclick="showScreen('screen-checkin')">📋 Daily check-in</button>
+
+    <div class="patterns-section pb">
+      <div class="section-title">Your trigger pattern</div>
+      <div class="pattern-list" id="pattern-list">
+        <div class="pattern-item" style="color: var(--muted); font-size:13px;">
+          Log a few sessions to see your patterns here.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- URGE SCREEN -->
+  <div class="screen" id="screen-urge">
+    <div class="urge-header">
+      <div class="back" onclick="showScreen('screen-home')">← Back</div>
+      <h2>Let's get through<br>this together.</h2>
+      <p>You opened this instead. That already matters.</p>
+    </div>
+
+    <div class="intensity-section">
+      <div class="intensity-label">How strong is the urge? (1–10)</div>
+      <div class="intensity-row" id="intensity-row">
+        <div class="intensity-dot" onclick="selectIntensity(1)">1</div>
+        <div class="intensity-dot" onclick="selectIntensity(2)">2</div>
+        <div class="intensity-dot" onclick="selectIntensity(3)">3</div>
+        <div class="intensity-dot" onclick="selectIntensity(4)">4</div>
+        <div class="intensity-dot" onclick="selectIntensity(5)">5</div>
+        <div class="intensity-dot" onclick="selectIntensity(6)">6</div>
+        <div class="intensity-dot" onclick="selectIntensity(7)">7</div>
+        <div class="intensity-dot" onclick="selectIntensity(8)">8</div>
+        <div class="intensity-dot" onclick="selectIntensity(9)">9</div>
+        <div class="intensity-dot" onclick="selectIntensity(10)">10</div>
+      </div>
+    </div>
+
+    <div class="trigger-section">
+      <div class="intensity-label">What's going on right now?</div>
+      <div class="trigger-grid">
+        <div class="trigger-chip" onclick="toggleTrigger(this, 'bored')">😶 Bored / nothing to do</div>
+        <div class="trigger-chip" onclick="toggleTrigger(this, 'stressed')">😤 Stressed / anxious</div>
+        <div class="trigger-chip" onclick="toggleTrigger(this, 'late night')">🌙 Late at night</div>
+        <div class="trigger-chip" onclick="toggleTrigger(this, 'tired')">😴 Tired</div>
+        <div class="trigger-chip" onclick="toggleTrigger(this, 'lonely')">💭 Lonely</div>
+        <div class="trigger-chip" onclick="toggleTrigger(this, 'other')">⚡ Something else</div>
+      </div>
+    </div>
+
+    <button class="start-session-btn" onclick="startChat()">Start 15-minute session →</button>
+  </div>
+
+  <!-- CHAT SCREEN -->
+  <div class="screen" id="screen-chat">
+    <div class="chat-wrap">
+      <div class="chat-top">
+        <div class="back" onclick="endSession()">← End session</div>
+        <div class="chat-meta">
+          <h3>The Pause</h3>
+          <div class="timer-pill" id="timer-display">15:00</div>
+        </div>
+      </div>
+      <div class="quick-actions" id="quick-actions">
+        <div class="qa-chip" onclick="quickSend('I feel like giving in')">I feel like giving in</div>
+        <div class="qa-chip" onclick="quickSend('Distract me')">Distract me</div>
+        <div class="qa-chip" onclick="quickSend('Why am I even doing this?')">Why am I even doing this?</div>
+        <div class="qa-chip" onclick="quickSend('I made it through')">I made it through ✅</div>
+        <div class="qa-chip" onclick="quickSend('Give me something to do right now')">Give me something to do</div>
+      </div>
+      <div class="messages" id="messages"></div>
+      <div class="chat-input-row">
+        <textarea id="chat-input" placeholder="Type anything…" rows="1" onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+        <button class="send-btn" onclick="sendMessage()">
+          <svg viewBox="0 0 24 24"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHECK-IN SCREEN -->
+  <div class="screen" id="screen-checkin">
+    <div class="checkin-header">
+      <div class="back" onclick="showScreen('screen-home')">← Back</div>
+      <h2>How did today go?</h2>
+      <p>No judgment. This data helps you understand yourself.</p>
+    </div>
+    <div class="checkin-options">
+      <div class="checkin-card" onclick="logDay('strong', '💪 Strong day')">
+        <div class="checkin-icon">💪</div>
+        <div class="checkin-text">
+          <h4>Strong day</h4>
+          <p>Stayed clean, felt in control</p>
+        </div>
+      </div>
+      <div class="checkin-card" onclick="logDay('fought', '⚔️ Fought through it')">
+        <div class="checkin-icon">⚔️</div>
+        <div class="checkin-text">
+          <h4>Fought through it</h4>
+          <p>Had urges but didn't act on them</p>
+        </div>
+      </div>
+      <div class="checkin-card" onclick="logDay('rough', '😶 Rough day')">
+        <div class="checkin-icon">😶</div>
+        <div class="checkin-text">
+          <h4>Rough day</h4>
+          <p>Struggled but kept going</p>
+        </div>
+      </div>
+      <div class="checkin-card danger" onclick="logDay('relapsed', '↩ Reset — starting fresh')">
+        <div class="checkin-icon">↩</div>
+        <div class="checkin-text">
+          <h4>I relapsed</h4>
+          <p>Reset the streak — no shame, keep going</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOG SCREEN -->
+  <div class="screen" id="screen-log">
+    <div class="log-header">
+      <div class="back" onclick="showScreen('screen-home')">← Back</div>
+      <h2>Your journey</h2>
+    </div>
+    <div id="log-content" class="pb"></div>
+  </div>
+
+</div>
+
+<!-- BOTTOM NAV (hidden on chat) -->
+<div class="bottom-nav" id="bottom-nav">
+  <div class="nav-item active" id="nav-home" onclick="navTo('home')">
+    <div class="nav-icon">🏠</div>
+    <div class="nav-label">Home</div>
+  </div>
+  <div class="nav-item" id="nav-urge" onclick="navTo('urge')">
+    <div class="nav-icon">⚡</div>
+    <div class="nav-label">Urge</div>
+  </div>
+  <div class="nav-item" id="nav-log" onclick="navTo('log')">
+    <div class="nav-icon">📓</div>
+    <div class="nav-label">Log</div>
+  </div>
+</div>
+
+<script>
+// ── STATE ──
+let state = {
+  streak: 0,
+  lastCheckin: null,
+  log: [],
+  intensity: null,
+  triggers: [],
+  sessionHistory: [],
+  timerInterval: null,
+  timerSeconds: 900
+};
+
+// Load from localStorage
+function loadState() {
+  try {
+    const saved = localStorage.getItem('pause-state');
+    if (saved) state = { ...state, ...JSON.parse(saved) };
+  } catch(e) {}
+}
+function saveState() {
+  try { localStorage.setItem('pause-state', JSON.stringify(state)); } catch(e) {}
+}
+
+// ── IDENTITY MESSAGES ──
+const identityMessages = [
+  "You're building something real.",
+  "Every day is proof of who you're becoming.",
+  "You are more than this habit.",
+  "You chose this app instead. That's who you are.",
+  "Discipline compounds. So does freedom.",
+];
+
+function getIdentity() {
+  if (state.streak === 0) return identityMessages[0];
+  if (state.streak < 3) return "Two days in a row is a pattern. Keep it.";
+  if (state.streak < 7) return `${state.streak} days. You're building momentum.`;
+  if (state.streak < 30) return `${state.streak} days. This is becoming who you are.`;
+  return `${state.streak} days. You've crossed a real threshold.`;
+}
+
+// ── NAVIGATION ──
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+
+  const isChat = id === 'screen-chat';
+  document.getElementById('bottom-nav').style.display = isChat ? 'none' : 'flex';
+
+  if (id === 'screen-home') updateHome();
+  if (id === 'screen-log') renderLog();
+}
+
+function navTo(page) {
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('nav-' + page).classList.add('active');
+  showScreen('screen-' + page);
+}
+
+// ── HOME ──
+function updateHome() {
+  document.getElementById('streak-count').textContent = state.streak;
+  document.getElementById('identity-text').textContent = getIdentity();
+  renderPatterns();
+}
+
+function renderPatterns() {
+  const list = document.getElementById('pattern-list');
+  if (state.log.length < 2) {
+    list.innerHTML = '<div class="pattern-item" style="color:var(--muted);font-size:13px;">Log a few sessions to see your patterns here.</div>';
+    return;
+  }
+  // Count trigger frequency
+  const counts = {};
+  state.log.forEach(entry => {
+    if (entry.triggers) entry.triggers.forEach(t => counts[t] = (counts[t]||0)+1);
+  });
+  const sorted = Object.entries(counts).sort((a,b) => b[1]-a[1]).slice(0,3);
+  list.innerHTML = sorted.map(([t, c]) =>
+    `<div class="pattern-item"><span>${capitalize(t)}</span><span class="tag">${c}x trigger</span></div>`
+  ).join('');
+}
+
+// ── URGE SETUP ──
+function selectIntensity(n) {
+  state.intensity = n;
+  document.querySelectorAll('.intensity-dot').forEach((d, i) => {
+    d.classList.toggle('selected', i < n);
+  });
+}
+
+function toggleTrigger(el, t) {
+  el.classList.toggle('selected');
+  if (el.classList.contains('selected')) {
+    if (!state.triggers.includes(t)) state.triggers.push(t);
+  } else {
+    state.triggers = state.triggers.filter(x => x !== t);
+  }
+}
+
+// ── CHAT ──
+function startChat() {
+  state.sessionHistory = [];
+  showScreen('screen-chat');
+  document.getElementById('messages').innerHTML = '';
+  startTimer();
+
+  const triggerText = state.triggers.length > 0
+    ? state.triggers.join(', ')
+    : 'not specified';
+  const intensity = state.intensity || 5;
+
+  const systemPrompt = `You are "The Pause" — a calm, grounded, non-judgmental support companion for someone fighting a porn addiction. You are NOT a therapist, but you are wise, direct, and caring.
+
+The user is experiencing an urge RIGHT NOW. Their intensity level is ${intensity}/10. Their current triggers are: ${triggerText}.
+
+Your job for the next 15 minutes is to:
+1. First, acknowledge what they're feeling without shame or lecture
+2. Use urge surfing — help them observe the urge as a wave that peaks and passes (urges last ~15 minutes)
+3. Give specific, actionable redirects based on their triggers (bored = give them something interesting to do/think about; stressed = ground them with a breathing technique or reframe; late night/tired = help them just get to sleep with minimal friction)
+4. Reinforce their identity — who they're BECOMING, not just what they're avoiding
+5. Keep responses SHORT (2-4 sentences max). This is a phone conversation in a moment of vulnerability. Be human, not clinical.
+6. Do NOT moralize, lecture, or repeat the same advice. Adapt to what they say.
+7. If they say they made it through, celebrate briefly and remind them to log it.
+
+Start with a single opening message that acknowledges where they are and makes them feel immediately safer.`;
+
+  callClaude(systemPrompt, "I'm here and feeling an urge.");
+}
+
+function buildMessages(systemPrompt, userMessage) {
+  const msgs = state.sessionHistory.map(m => ({ role: m.role, content: m.content }));
+  msgs.push({ role: 'user', content: userMessage });
+  return { system: systemPrompt, messages: msgs };
+}
+
+async function callClaude(systemPrompt, userMessage, isSystem = false) {
+  if (!isSystem) {
+    appendMsg('user', userMessage);
+    state.sessionHistory.push({ role: 'user', content: userMessage });
+  }
+
+  const loadingEl = appendLoading();
+
+  try {
+    const payload = buildMessages(systemPrompt || state.currentSystem, userMessage);
+    if (systemPrompt) state.currentSystem = systemPrompt;
+
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: state.currentSystem,
+        messages: payload.messages
+      })
+    });
+
+    const data = await response.json();
+    loadingEl.remove();
+
+    const text = data.content?.[0]?.text || "I'm here with you. Take a breath.";
+    appendMsg('ai', text);
+    state.sessionHistory.push({ role: 'assistant', content: text });
+    scrollToBottom();
+  } catch(e) {
+    loadingEl.remove();
+    appendMsg('ai', "I'm here. Take a slow breath in for 4 counts, hold for 4, out for 6. You've got this.");
+    scrollToBottom();
+  }
+}
+
+function appendMsg(role, text) {
+  const el = document.createElement('div');
+  el.className = `msg ${role}`;
+  el.textContent = text;
+  document.getElementById('messages').appendChild(el);
+  scrollToBottom();
+  return el;
+}
+
+function appendLoading() {
+  const el = document.createElement('div');
+  el.className = 'msg loading';
+  el.innerHTML = '<div class="typing-dots"><span></span><span></span><span></span></div>';
+  document.getElementById('messages').appendChild(el);
+  scrollToBottom();
+  return el;
+}
+
+function scrollToBottom() {
+  const m = document.getElementById('messages');
+  m.scrollTop = m.scrollHeight;
+}
+
+function sendMessage() {
+  const input = document.getElementById('chat-input');
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = '';
+  input.style.height = '';
+  callClaude(null, text);
+}
+
+function quickSend(text) {
+  callClaude(null, text);
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+}
+
+function autoResize(el) {
+  el.style.height = '';
+  el.style.height = Math.min(el.scrollHeight, 100) + 'px';
+}
+
+// ── TIMER ──
+function startTimer() {
+  clearInterval(state.timerInterval);
+  state.timerSeconds = 900;
+  updateTimerDisplay();
+  state.timerInterval = setInterval(() => {
+    state.timerSeconds--;
+    updateTimerDisplay();
+    if (state.timerSeconds <= 0) {
+      clearInterval(state.timerInterval);
+      callClaude(null, "[System: The 15 minutes is up. Give a brief, warm closing message. Ask if they made it through.]");
+    }
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  const m = Math.floor(state.timerSeconds / 60);
+  const s = state.timerSeconds % 60;
+  document.getElementById('timer-display').textContent = `${m}:${s.toString().padStart(2,'0')}`;
+}
+
+function endSession() {
+  clearInterval(state.timerInterval);
+  // Log the session
+  state.log.push({
+    date: new Date().toISOString(),
+    triggers: [...state.triggers],
+    intensity: state.intensity,
+    outcome: 'session'
+  });
+  state.triggers = [];
+  state.intensity = null;
+  saveState();
+  showScreen('screen-home');
+}
+
+// ── CHECK-IN ──
+function logDay(type, label) {
+  const today = new Date().toDateString();
+  state.lastCheckin = today;
+
+  if (type === 'relapsed') {
+    state.streak = 0;
+  } else {
+    const yesterday = new Date(Date.now() - 86400000).toDateString();
+    if (state.log.length === 0 || new Date(state.log[state.log.length-1]?.date).toDateString() === yesterday || state.streak === 0) {
+      state.streak++;
+    }
+  }
+
+  state.log.push({
+    date: new Date().toISOString(),
+    outcome: type,
+    label: label,
+    triggers: []
+  });
+
+  saveState();
+  showScreen('screen-home');
+}
+
+// ── LOG ──
+function renderLog() {
+  const el = document.getElementById('log-content');
+  if (state.log.length === 0) {
+    el.innerHTML = '<div class="log-empty">No entries yet. Start logging your sessions and check-ins.</div>';
+    return;
+  }
+  const items = [...state.log].reverse().slice(0, 30);
+  el.innerHTML = '<div class="log-list">' + items.map(entry => {
+    const d = new Date(entry.date);
+    const dateStr = d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+    const icon = { strong: '💪', fought: '⚔️', rough: '😶', relapsed: '↩', session: '⚡' }[entry.outcome] || '📝';
+    const label = entry.label || (entry.outcome === 'session' ? '⚡ Urge session' : entry.outcome);
+    const triggers = entry.triggers?.length > 0 ? `Triggers: ${entry.triggers.join(', ')}` : '';
+    return `<div class="log-item">
+      <div class="log-date">${dateStr}</div>
+      <div class="log-outcome">${icon} ${label}</div>
+      ${triggers ? `<div class="log-triggers">${triggers}</div>` : ''}
+    </div>`;
+  }).join('') + '</div>';
+}
+
+// ── UTILS ──
+function capitalize(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+
+// ── INIT ──
+loadState();
+updateHome();
+</script>
+</body>
+</html>
